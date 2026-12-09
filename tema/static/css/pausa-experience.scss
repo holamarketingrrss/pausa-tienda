@@ -1,0 +1,317 @@
+/*============================================================================
+  #Pausa Experience — sistema de diseño, dark/light mode, animaciones,
+  microinteracciones, smooth scroll, back to top.
+==============================================================================*/
+
+:root {
+  --font-serif: 'Cormorant Garamond', 'Times New Roman', serif;
+  --pausa-navy: #061D39;
+  --pausa-navy-deep: #04101F;
+  --pausa-gold: #ECC165;
+  --pausa-gold-2: #D4A843;
+  --pausa-cream: #FDF8F0;
+  --pausa-muted: #4C5A70;
+  --pausa-soft: #F4F0E8;
+  --pausa-ease: cubic-bezier(.22,.61,.36,1);
+
+  /* Ancho compartido por todas las secciones custom (Beneficios, CTAs,
+     Comparativa, UGC): fluido en pantallas chicas/medianas, tope de 1400px
+     en pantallas grandes para que no se vea "perdido" en el centro. */
+  --pausa-content-width: min(92vw, 87.5rem);
+  --pausa-text-width: min(88vw, 50rem);
+}
+
+/* ---------- Ancho de sección compartido ---------- */
+.pausa-content-width {
+  width: 100%;
+  max-width: var(--pausa-content-width);
+  margin-left: auto;
+  margin-right: auto;
+}
+.pausa-text-width {
+  width: 100%;
+  max-width: var(--pausa-text-width);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ---------- Smooth scroll (respects reduced motion) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* ---------- Selection & focus ---------- */
+::selection {
+  background: var(--pausa-gold);
+  color: var(--pausa-navy);
+}
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+.btn:focus-visible {
+  outline: 2px solid var(--pausa-gold);
+  outline-offset: 2px;
+}
+
+/* ---------- Typography: Lexend con tracking negativo, como el sitio original ---------- */
+h1, h2, h3,
+.h1, .h2, .h3 {
+  font-family: 'Lexend', sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  color: var(--pausa-navy);
+}
+h2, .h2 {
+  font-size: 2.5rem;
+  letter-spacing: -2.2px;
+}
+/* ---------- Link & button microinteractions ---------- */
+a {
+  transition: color .2s var(--pausa-ease), opacity .2s var(--pausa-ease);
+}
+
+.nav-list-link,
+.footer-links a {
+  position: relative;
+}
+.nav-list-link::after,
+.footer-links a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1.5px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform .3s var(--pausa-ease);
+}
+.nav-list-link:hover::after,
+.nav-list-link.selected::after,
+.footer-links a:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.btn:not(.btn-utility),
+button.btn:not(.btn-utility),
+a.btn:not(.btn-utility),
+.item-add-cart-btn {
+  transition: transform .2s var(--pausa-ease), box-shadow .2s var(--pausa-ease), background-color .2s var(--pausa-ease), filter .2s var(--pausa-ease);
+}
+.btn:hover:not(.btn-utility),
+button.btn:hover:not(.btn-utility),
+a.btn:hover:not(.btn-utility),
+.item-add-cart-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(6,29,57,.18);
+  filter: brightness(1.03);
+}
+.btn:active:not(.btn-utility),
+button.btn:active:not(.btn-utility),
+a.btn:active:not(.btn-utility) {
+  transform: translateY(0) scale(.98);
+}
+
+/* Iconos de utilidad del header (cuenta, buscador, carrito): el lift +
+   shadow del .btn genérico no queda bien en íconos chicos sobre el header
+   navy; se les da un hover propio, sutil. */
+.btn-utility {
+  transition: opacity .2s var(--pausa-ease), transform .2s var(--pausa-ease);
+}
+.btn-utility:hover {
+  opacity: .7;
+  transform: scale(1.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn:hover:not(.btn-utility), button.btn:hover:not(.btn-utility), a.btn:hover:not(.btn-utility), .item-add-cart-btn:hover {
+    transform: none;
+  }
+}
+
+/* Product cards: la imagen es cuadrada, con borde fino y esquinas redondeadas.
+   Sin efecto de hover -- el tema trae su propio zoom nativo con !important
+   (transform: translateX(-50%) scale(1.04) !important) que asume que la
+   imagen solo se centra en X. Como acá la centramos en X e Y (para lograr
+   el recorte cuadrado parejo), ese !important nativo pisaba el translateY
+   al pasar el mouse y la imagen "saltaba" y se veía cortada. Se neutraliza
+   directamente en vez de intentar competir con más !important. */
+.item-image {
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid rgba(6,29,57,.16);
+}
+/* Fuerza la misma proporción cuadrada para todas las fotos del catálogo,
+   sin importar el recorte original de cada producto (el tema define esto
+   inline según el ancho/alto real de cada imagen, por eso salían distintas). */
+.item-image .js-item-image-padding {
+  padding-bottom: 100% !important;
+}
+.item-image img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: translate(-50%, -50%);
+}
+.item-image:not(.item-image-slider):hover img,
+.item-image-slider:hover .swiper-slide-active img {
+  transform: translate(-50%, -50%) !important;
+}
+.pausa-benefits__icon {
+  transition: transform .4s var(--pausa-ease);
+}
+.pausa-benefits__card,
+.pausa-reviews__card {
+  overflow: hidden;
+}
+.pausa-benefits__card:hover .pausa-benefits__icon {
+  transform: scale(1.08) rotate(-2deg);
+}
+
+.pausa-benefits__card,
+.pausa-reviews__card,
+.pausa-comparison__table,
+.pausa-buybox {
+  transition: transform .25s var(--pausa-ease), box-shadow .25s var(--pausa-ease);
+}
+.pausa-benefits__card:hover,
+.pausa-reviews__card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px rgba(6,29,57,.12);
+}
+
+/* ---------- Scroll-reveal entrance animations ---------- */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity .7s var(--pausa-ease), transform .7s var(--pausa-ease);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ---------- Selector de variantes (talle/tamaño): estado seleccionado
+   claro y distinto del no-seleccionado, en vez de pills doradas iguales
+   que solo cambiaban el espesor del borde ---------- */
+.btn.btn-variant {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff !important;
+  border: 1.5px solid rgba(6,29,57,.35) !important;
+  border-radius: 8px !important;
+  color: var(--pausa-navy) !important;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  line-height: normal;
+  transition: background .2s var(--pausa-ease), border-color .2s var(--pausa-ease), color .2s var(--pausa-ease);
+}
+.btn.btn-variant .btn-variant-content {
+  padding: 8px 14px;
+  min-height: 0;
+  line-height: normal;
+  font-size: var(--font-small);
+}
+.btn.btn-variant.btn-variant-color .btn-variant-content-square {
+  width: 40px;
+  height: 40px;
+}
+.btn.btn-variant:hover {
+  border-color: var(--pausa-navy) !important;
+  transform: none;
+  box-shadow: none;
+}
+.btn.btn-variant.selected {
+  background: var(--pausa-navy) !important;
+  border-color: var(--pausa-navy) !important;
+  color: #fff !important;
+}
+.btn.btn-variant-no-stock {
+  opacity: .45;
+}
+
+/* ---------- Selector de cantidad (-/+): sin el amarillo del tema, y con
+   espacio real respecto del botón "Agregar al carrito" (el tema los pega
+   con un margen negativo nativo, mx-neg-1). ---------- */
+.pausa-buybox .js-quantity-down,
+.pausa-buybox .js-quantity-up {
+  background: #fff !important;
+  border: 1.5px solid rgba(6,29,57,.3) !important;
+  color: var(--pausa-navy) !important;
+}
+.pausa-buybox .js-quantity-down:hover,
+.pausa-buybox .js-quantity-up:hover {
+  background: rgba(6,29,57,.05) !important;
+}
+.pausa-buybox .col-4.mx-neg-1 {
+  margin-right: 12px !important;
+}
+
+/* ---------- Floating controls: back to top ---------- */
+.pausa-fab {
+  position: fixed;
+  z-index: 999;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--pausa-navy);
+  color: var(--pausa-gold);
+  border: 1px solid rgba(255,255,255,.12);
+  box-shadow: 0 8px 24px rgba(6,29,57,.25);
+  cursor: pointer;
+  transition: transform .2s var(--pausa-ease), opacity .3s var(--pausa-ease), box-shadow .2s var(--pausa-ease);
+}
+.pausa-fab:hover {
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 12px 28px rgba(6,29,57,.32);
+}
+.pausa-fab svg {
+  width: 20px;
+  height: 20px;
+}
+
+.pausa-back-top {
+  right: 20px;
+  bottom: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(12px);
+}
+.pausa-back-top.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.pausa-gift-fab {
+  right: 20px;
+  bottom: 80px;
+  background: var(--pausa-gold);
+  color: var(--pausa-navy);
+  font-size: 1.3rem;
+}
+
+@media (max-width: 767px) {
+  .pausa-back-top { bottom: 20px; right: 14px; width: 42px; height: 42px; }
+  .pausa-gift-fab { bottom: 72px; right: 14px; width: 42px; height: 42px; font-size: 1.1rem; }
+}

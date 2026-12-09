@@ -1,0 +1,15 @@
+# Credenciales: NUNCA al repo
+.nuvem
+**/.nuvem
+.env*
+**/.env*
+*.env
+
+# Sistema / temporales
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+node_modules/
+__pycache__/
+*.json.tmp
