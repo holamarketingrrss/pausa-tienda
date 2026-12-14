@@ -368,7 +368,7 @@
 					<div class="c-info">
 						<div class="c-info-text">
 							<span class="c-cat">Protector Solar FPS 50+ · 50cc / 150cc</span>
-							<span class="c-name">{{ pausa_protector.name | split('· ') | last }}</span>
+							<span class="c-name">{{ pausa_protector.name }}</span>
 							<p class="c-desc">Fórmula simple, protección extraordinaria. Textura invisible.</p>
 						</div>
 						<span class="c-cta">Reservar <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></span>
