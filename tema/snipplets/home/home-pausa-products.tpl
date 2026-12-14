@@ -14,7 +14,6 @@
 	{ in: 'Cápsula Winter 2026', match: 'Fresh Start', cat: 'Crema 150cc + Botella', desc: 'Para quienes apuestan a los nuevos hábitos.', badge: 'Cápsula · Winter', cta: 'Elegir diseño' },
 	{ in: 'Cápsula Winter 2026', match: 'Just Go', cat: 'Crema 150cc + Bolso', desc: 'Para quienes se mueven sin esperar.', badge: 'Cápsula · Winter', cta: 'Elegir diseño' },
 	{ in: 'Cápsula Winter 2026', match: 'Sun Day', cat: 'Crema 150cc + Gorra', desc: 'Para quienes aprovechan cada minuto al sol.', badge: 'Cápsula · Winter', cta: 'Elegir diseño' },
-	{ in: 'Protección Solar', match: 'Protector', cat: 'Protector Solar FPS 50+', desc: 'Fórmula simple, protección extraordinaria.', badge: 'Skincare', cta: 'Ver producto' },
 	{ in: 'Kits Skincare', match: 'Daily Essentials', cat: 'Crema + Protector + Neceser', desc: 'Todo lo esencial, en un solo lugar.', badge: 'Kit · Skincare', cta: 'Ver kit' },
 	{ in: 'Kits Skincare', match: 'Back to Basics', cat: 'Crema + Protector', desc: 'Menos pasos. Más cuidado.', badge: 'Kit · Skincare', cta: 'Ver kit' },
 	{ in: 'Kits Skincare', match: 'Sun Duo', cat: 'Protector 150cc + 50cc', desc: 'Donde sea que te lleve el sol.', badge: 'Kit · Skincare', cta: 'Ver kit' },
@@ -39,6 +38,19 @@
 			{% endif %}
 		{% endfor %}
 	{% endif %}
+{% endfor %}
+
+{# Protector solar: tarjeta DESTACADA, primera del carrusel. Se muestra si el producto está visible
+   en la categoría "Protección Solar", aunque esté en pre-venta sin stock. #}
+{% set pausa_protector = null %}
+{% for top in categories %}
+	{% for sub in top.subcategories %}
+		{% if sub.name == 'Protección Solar' %}
+			{% for p in sub.products %}
+				{% if pausa_protector is null and 'Protector' in p.name %}{% set pausa_protector = p %}{% endif %}
+			{% endfor %}
+		{% endif %}
+	{% endfor %}
 {% endfor %}
 
 {% if sections.featured.products %}
@@ -251,6 +263,10 @@
   transition: background .2s, border-color .2s, color .2s !important;
 }
 #psc27 .c-card:hover .c-cta { background: var(--c-gold) !important; border-color: var(--c-gold) !important; color: var(--c-navy) !important; }
+#psc27 .c-card--destacado { border: 2px solid var(--c-gold) !important; box-shadow: 0 10px 30px rgba(236,193,101,.35) !important; background: var(--c-cream) !important; }
+#psc27 .c-card--destacado .c-cta { background: var(--c-gold) !important; border-color: var(--c-gold) !important; color: var(--c-navy) !important; }
+#psc27 .c-card--destacado:hover .c-cta { background: var(--c-navy) !important; border-color: var(--c-navy) !important; color: var(--c-white) !important; }
+#psc27 .c-badge--nuevo { background: var(--c-navy) !important; color: var(--c-gold) !important; }
 #psc27 .c-card--crema .c-cta { background: var(--c-navy) !important; border-color: var(--c-navy) !important; color: var(--c-white) !important; }
 #psc27 .c-card--crema:hover .c-cta { background: var(--c-gold) !important; border-color: var(--c-gold) !important; color: var(--c-navy) !important; }
 #psc27 .c-arrow {
@@ -333,6 +349,32 @@
 
 	<div class="c-track-wrap" id="cTrack">
 		<div class="c-track">
+
+			{% if pausa_protector %}
+				<a href="{{ pausa_protector.url }}" class="c-card c-card--destacado">
+					<div class="c-img-wrap">
+						{% for media in pausa_protector.media %}
+							{% if media.isImage and loop.first %}
+								<img src="{{ media | product_image_url('large') }}" alt="{{ pausa_protector.name }}" loading="lazy">
+							{% endif %}
+						{% endfor %}
+						<span class="c-badge c-badge--nuevo">Nuevo · Pre-venta</span>
+						{% if pausa_protector.display_price %}
+							<span class="c-price-float">
+								<span class="c-price-new">Desde {{ pausa_protector.price | money }}</span>
+							</span>
+						{% endif %}
+					</div>
+					<div class="c-info">
+						<div class="c-info-text">
+							<span class="c-cat">Protector Solar FPS 50+ · 50cc / 150cc</span>
+							<span class="c-name">{{ pausa_protector.name | split('· ') | last }}</span>
+							<p class="c-desc">Fórmula simple, protección extraordinaria. Textura invisible.</p>
+						</div>
+						<span class="c-cta">Reservar <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></span>
+					</div>
+				</a>
+			{% endif %}
 
 			{% set pausa_crema = sections.featured.products | take(1) | first %}
 			<a href="{{ pausa_crema.url }}" class="c-card c-card--crema">
