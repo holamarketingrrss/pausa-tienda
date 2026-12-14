@@ -6,7 +6,7 @@
 	{ in: 'Cápsula Summer 2027', match: 'Sunset Hour', cat: 'Producto Pausa + Campera', desc: 'Para quienes disfrutan hasta el final.', badge: 'Cápsula · Summer', cta: 'Elegir diseño' },
 	{ in: 'Cápsula Summer 2027', match: 'Summer Day', cat: 'Producto Pausa + Gorra', desc: 'Para quienes aprovechan cada minuto de sol.', badge: 'Cápsula · Summer', cta: 'Elegir diseño' },
 	{ in: 'Cápsula Summer 2027', match: 'Sun Break', cat: 'Producto Pausa + Toallón', desc: 'Para las que aman relajarse en cualquier lado.', badge: 'Cápsula · Summer', cta: 'Elegir diseño' },
-	{ in: 'Cápsula Summer 2027', match: 'Keep Close', cat: 'Crema 150cc + Portacosméticos', desc: 'Para tenerla siempre cerca.', badge: 'Cápsula · Summer', cta: 'Ver kit' },
+	{ in: 'Cápsula Summer 2027', match: 'Keep', cat: 'Crema 150cc + Portacosméticos', desc: 'Para tenerla siempre cerca.', badge: 'Cápsula · Summer', cta: 'Ver kit' },
 	{ in: 'Accesorios', match: 'Llavero', cat: 'Accesorio intervenido', desc: 'Llavero con dijes, espejito y portalabial. Pieza única.', badge: 'Accesorio', cta: 'Elegir diseño' },
 	{ in: 'Accesorios', match: 'Abanico', cat: 'Accesorio intervenido', desc: 'Abanico de papel y madera pintado a mano. Pieza única.', badge: 'Accesorio', cta: 'Elegir diseño' },
 	{ in: 'Cápsula Winter 2026', match: 'Like Mother', cat: 'Crema 150cc + Collar', desc: 'Para lucir tan especial como ella.', badge: 'Cápsula · Winter', cta: 'Elegir diseño' },
@@ -40,16 +40,19 @@
 	{% endif %}
 {% endfor %}
 
-{# Protector solar: tarjeta DESTACADA, primera del carrusel. Se muestra si el producto está visible
-   en la categoría "Protección Solar", aunque esté en pre-venta sin stock. #}
+{# Protector solar: tarjeta DESTACADA, primera del carrusel. Busca un producto visible con "Protector"
+   en el nombre dentro de Skincare (o sus subcategorías visibles), aunque esté en pre-venta. #}
 {% set pausa_protector = null %}
 {% for top in categories %}
+	{% if top.name == 'Skincare' %}
+		{% for p in top.products %}
+			{% if pausa_protector is null and 'Protector' in p.name %}{% set pausa_protector = p %}{% endif %}
+		{% endfor %}
+	{% endif %}
 	{% for sub in top.subcategories %}
-		{% if sub.name == 'Protección Solar' %}
-			{% for p in sub.products %}
-				{% if pausa_protector is null and 'Protector' in p.name %}{% set pausa_protector = p %}{% endif %}
-			{% endfor %}
-		{% endif %}
+		{% for p in sub.products %}
+			{% if pausa_protector is null and 'Protector' in p.name and 'Kit' not in p.name %}{% set pausa_protector = p %}{% endif %}
+		{% endfor %}
 	{% endfor %}
 {% endfor %}
 
