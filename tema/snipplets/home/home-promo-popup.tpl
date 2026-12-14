@@ -1,4 +1,4 @@
-{# ==== Pausa: pop-up promocional. Muestra primero la Cápsula Summer 2027 (banners con fotos de la cápsula)
+{# ==== Pausa: pop-up promocional. Primero el Protector Solar (pre-venta), después kits, la Cápsula Summer 2027 (banners con fotos de la cápsula)
    y después los accesorios que Sofi pidió ofrecer (Agenda: "pop up que salga ofreciendo" abanicos, neceser,
    llaveros, toalla). Un accesorio solo aparece cuando su producto tiene foto cargada. Se activa a los pocos
    scrolls (una vez por sesión) y el botón flotante lo reabre. ==== #}
@@ -12,6 +12,39 @@
 		{% if pausa_acc_category is null and sub.name == 'Accesorios' %}{% set pausa_acc_category = sub %}{% endif %}
 	{% endfor %}
 {% endfor %}
+
+{# Protector solar (pre-venta): primer slide y protagonista del popup. Se busca en Skincare
+   (la subcategoría "Protección Solar" está oculta y Twig no la devuelve). #}
+{% set pausa_pop_protector = null %}
+{% set pausa_pop_protector_img = null %}
+{% for top in categories %}
+	{% if top.name == 'Skincare' %}
+		{% for p in top.products %}
+			{% if pausa_pop_protector is null and 'Protector' in p.name and 'Kit' not in p.name %}{% set pausa_pop_protector = p %}{% endif %}
+		{% endfor %}
+	{% endif %}
+{% endfor %}
+{% if pausa_pop_protector %}
+	{% for media in pausa_pop_protector.media %}
+		{% if pausa_pop_protector_img is null and media.isImage %}{% set pausa_pop_protector_img = media %}{% endif %}
+	{% endfor %}
+{% endif %}
+
+{# Kits que van pasando: kit Keep It Close (foto del producto) + banners de la cápsula #}
+{% set pausa_kit_slides = [] %}
+{% if pausa_cap_cat %}
+	{% for p in pausa_cap_cat.products %}
+		{% if 'Keep' in p.name and p.available %}
+			{% set pausa_kit_img = null %}
+			{% for media in p.media %}
+				{% if pausa_kit_img is null and media.isImage %}{% set pausa_kit_img = media %}{% endif %}
+			{% endfor %}
+			{% if pausa_kit_img %}
+				{% set pausa_kit_slides = pausa_kit_slides | merge([{ product: p, media: pausa_kit_img, title: 'Keep It Close', line: 'Crema 150cc + portacosméticos Pausa' }]) %}
+			{% endif %}
+		{% endif %}
+	{% endfor %}
+{% endif %}
 
 {% set pausa_promo_defs = [
 	{ match: 'Sunset Hour', img: 'images/popup-sunset-hour.webp', line: 'Campera de jean pintada a mano + Pausa full size' },
@@ -44,20 +77,49 @@
 	{% endfor %}
 {% endif %}
 
-{% if pausa_promo_slides or pausa_acc_slides %}
-<button type="button" class="pausa-fab pausa-gift-fab js-pausa-promo-popup-reopen" aria-label="{{ 'Ver Cápsula Summer 2027' | translate }}">🎁</button>
+{% if pausa_pop_protector or pausa_promo_slides or pausa_acc_slides %}
+<button type="button" class="pausa-fab pausa-gift-fab js-pausa-promo-popup-reopen" aria-label="{{ 'Ver novedades Pausa' | translate }}">🎁</button>
 
 <div class="pausa-promo-popup js-pausa-promo-popup" aria-hidden="true">
 	<div class="pausa-promo-popup__backdrop js-pausa-promo-popup-close"></div>
 	<div class="pausa-promo-popup__card">
 		<button type="button" class="pausa-promo-popup__close js-pausa-promo-popup-close" aria-label="Cerrar">&times;</button>
 		<div class="pausa-promo-popup__header">
-			<p class="pausa-promo-popup__eyebrow">Edición limitada · Piezas únicas</p>
-			<p class="pausa-promo-popup__title">Cápsula Summer 2027</p>
+			{% if pausa_pop_protector %}
+				<p class="pausa-promo-popup__eyebrow">Nuevo · Pre-venta</p>
+				<p class="pausa-promo-popup__title">Protector Solar FPS 50+</p>
+			{% else %}
+				<p class="pausa-promo-popup__eyebrow">Edición limitada · Piezas únicas</p>
+				<p class="pausa-promo-popup__title">Cápsula Summer 2027</p>
+			{% endif %}
 		</div>
 		<div class="pausa-promo-popup__media js-pausa-promo-popup-media">
+			{% if pausa_pop_protector and pausa_pop_protector_img %}
+				<a href="{{ pausa_pop_protector.url }}" class="pausa-promo-popup__img pausa-promo-popup__slide is-active">
+					<img src="{{ pausa_pop_protector_img | product_image_url('large') }}" alt="{{ pausa_pop_protector.name }}">
+					<span class="pausa-promo-popup__caption">
+						<span>
+							<span class="pausa-promo-popup__name">{{ pausa_pop_protector.name }}</span>
+							<span class="pausa-promo-popup__line">50cc y 150cc · Reservá el tuyo</span>
+						</span>
+						{% if pausa_pop_protector.display_price %}<span class="pausa-promo-popup__price">Desde {{ pausa_pop_protector.price | money }}</span>{% endif %}
+					</span>
+				</a>
+			{% endif %}
+			{% for s in pausa_kit_slides %}
+				<a href="{{ s.product.url }}" class="pausa-promo-popup__img pausa-promo-popup__slide{% if loop.first and not (pausa_pop_protector and pausa_pop_protector_img) %} is-active{% endif %}">
+					<img src="{{ s.media | product_image_url('large') }}" alt="{{ s.title }}" loading="lazy">
+					<span class="pausa-promo-popup__caption">
+						<span>
+							<span class="pausa-promo-popup__name">{{ s.title }}</span>
+							<span class="pausa-promo-popup__line">{{ s.line }}</span>
+						</span>
+						{% if s.product.display_price %}<span class="pausa-promo-popup__price">{{ s.product.price | money }}</span>{% endif %}
+					</span>
+				</a>
+			{% endfor %}
 			{% for s in pausa_promo_slides %}
-				<a href="{{ s.product.url }}" class="pausa-promo-popup__img pausa-promo-popup__slide{% if loop.first %} is-active{% endif %}">
+				<a href="{{ s.product.url }}" class="pausa-promo-popup__img pausa-promo-popup__slide{% if loop.first and not (pausa_pop_protector and pausa_pop_protector_img) and not pausa_kit_slides %} is-active{% endif %}">
 					<img src="{{ s.img | static_url }}" alt="{{ s.title }} - Cápsula Summer 2027"{% if not loop.first %} loading="lazy"{% endif %}>
 					<span class="pausa-promo-popup__caption">
 						<span>
@@ -69,7 +131,7 @@
 				</a>
 			{% endfor %}
 			{% for s in pausa_acc_slides %}
-				<a href="{{ s.product.url }}" class="pausa-promo-popup__img pausa-promo-popup__slide{% if loop.first and not pausa_promo_slides %} is-active{% endif %}">
+				<a href="{{ s.product.url }}" class="pausa-promo-popup__img pausa-promo-popup__slide{% if loop.first and not pausa_promo_slides and not pausa_kit_slides and not pausa_pop_protector %} is-active{% endif %}">
 					<img src="{{ s.media | product_image_url('large') }}" alt="{{ s.product.name }}" loading="lazy">
 					<span class="pausa-promo-popup__caption">
 						<span>
@@ -88,7 +150,9 @@
 			</button>
 		</div>
 		<div class="pausa-promo-popup__footer">
-			{% if pausa_cap_cat %}
+			{% if pausa_pop_protector %}
+				<a href="{{ pausa_pop_protector.url }}" class="pausa-promo-popup__btn js-pausa-promo-popup-close">{{ "Reservar pre-venta" | translate }}</a>
+			{% elseif pausa_cap_cat %}
 				<a href="{{ pausa_cap_cat.url }}" class="pausa-promo-popup__btn js-pausa-promo-popup-close">{{ "Ver cápsula" | translate }}</a>
 			{% else %}
 				<a href="{{ pausa_acc_category.url }}" class="pausa-promo-popup__btn js-pausa-promo-popup-close">{{ "Ver accesorios" | translate }}</a>
@@ -102,7 +166,7 @@
 	var popup = document.querySelector('.js-pausa-promo-popup');
 	if (!popup) return;
 
-	var STORAGE_KEY = 'pausa-summer27-popup-shown';
+	var STORAGE_KEY = 'pausa-protector-popup-shown';
 	var SCROLL_THRESHOLD = 500;
 	var FADE_INTERVAL = 4500;
 	var autoShown = false;
