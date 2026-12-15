@@ -3,13 +3,22 @@
    primer producto cuyo nombre contenga "match". Si el producto todavía no
    existe (o la categoría no), la tarjeta simplemente no aparece. #}
 {# Modo PREVENTA (dic-2026, pedido de Sofi): primero protector + kits skincare en preventa, después
-   crema y cápsulas. Para volver al carrusel completo (incluye accesorios): poner en false. #}
+   crema y cápsulas (sin accesorios). Para volver al carrusel completo: poner en false. #}
 {% set pausa_solo_preventa = true %}
 {% set pausa_kit_defs_preventa = [
 	{ in: 'Skincare', match: 'Sun Duo', cat: 'Protector 150cc + 50cc', desc: 'Donde sea que te lleve el sol.', badge: 'Kit · PREVENTA', cta: 'Reservar' },
 	{ in: 'Skincare', match: 'Back to Basics', cat: 'Crema + Protector', desc: 'Menos pasos. Más cuidado.', badge: 'Kit · PREVENTA', cta: 'Reservar' },
 	{ in: 'Skincare', match: 'Daily Essentials', cat: 'Crema + Protector + Portacosméticos', desc: 'Todo lo esencial, en un solo lugar.', badge: 'Kit · PREVENTA', cta: 'Reservar' },
-	{ in: 'Skincare', match: 'On the Go', cat: 'Crema + Protector travel size', desc: 'Tu rutina, donde sea que estés.', badge: 'Kit · PREVENTA', cta: 'Reservar' }
+	{ in: 'Skincare', match: 'On the Go', cat: 'Crema + Protector travel size', desc: 'Tu rutina, donde sea que estés.', badge: 'Kit · PREVENTA', cta: 'Reservar' },
+	{ in: 'Cápsula Summer 2027', match: 'Sunset Hour', cat: 'Producto Pausa + Campera', desc: 'Para quienes disfrutan hasta el final.', badge: 'Cápsula · Summer', cta: 'Elegir diseño' },
+	{ in: 'Cápsula Summer 2027', match: 'Summer Day', cat: 'Producto Pausa + Gorra', desc: 'Para quienes aprovechan cada minuto de sol.', badge: 'Cápsula · Summer', cta: 'Elegir diseño' },
+	{ in: 'Cápsula Summer 2027', match: 'Sun Break', cat: 'Producto Pausa + Toallón', desc: 'Para las que aman relajarse en cualquier lado.', badge: 'Cápsula · Summer', cta: 'Elegir diseño' },
+	{ in: 'Cápsula Summer 2027', match: 'Keep', cat: 'Crema 150cc + Portacosméticos', desc: 'Para tenerla siempre cerca.', badge: 'Cápsula · Summer', cta: 'Ver kit' },
+	{ in: 'Cápsula Winter 2026', match: 'Like Mother', cat: 'Crema 150cc + Collar', desc: 'Para lucir tan especial como ella.', badge: 'Cápsula · Winter', cta: 'Elegir diseño' },
+	{ in: 'Cápsula Winter 2026', match: 'Golden Hour', cat: 'Crema 150cc + Campera', desc: 'Para quienes disfrutan sin apuro.', badge: 'Cápsula · Winter', cta: 'Elegir diseño' },
+	{ in: 'Cápsula Winter 2026', match: 'Fresh Start', cat: 'Crema 150cc + Botella', desc: 'Para quienes apuestan a los nuevos hábitos.', badge: 'Cápsula · Winter', cta: 'Elegir diseño' },
+	{ in: 'Cápsula Winter 2026', match: 'Just Go', cat: 'Crema 150cc + Bolso', desc: 'Para quienes se mueven sin esperar.', badge: 'Cápsula · Winter', cta: 'Elegir diseño' },
+	{ in: 'Cápsula Winter 2026', match: 'Sun Day', cat: 'Crema 150cc + Gorra', desc: 'Para quienes aprovechan cada minuto al sol.', badge: 'Cápsula · Winter', cta: 'Elegir diseño' }
 ] %}
 {% set pausa_kit_defs = [
 	{ in: 'Cápsula Summer 2027', match: 'Sunset Hour', cat: 'Producto Pausa + Campera', desc: 'Para quienes disfrutan hasta el final.', badge: 'Cápsula · Summer', cta: 'Elegir diseño' },
@@ -29,12 +38,7 @@
 	{ in: 'Kits Skincare', match: 'On the Go', cat: 'Crema + Protector travel size', desc: 'Tu rutina, donde sea que estés.', badge: 'Kit · Skincare', cta: 'Ver kit' }
 ] %}
 
-{% set pausa_capsula_defs = [] %}
-{% for d in pausa_kit_defs %}
-	{% if 'Cápsula' in d.in %}{% set pausa_capsula_defs = pausa_capsula_defs | merge([d]) %}{% endif %}
-{% endfor %}
-{# Modo PREVENTA: primero protector + kits preventa, después la crema y las cápsulas (sin accesorios) #}
-{% if pausa_solo_preventa %}{% set pausa_kit_defs = pausa_kit_defs_preventa | merge(pausa_capsula_defs) %}{% endif %}
+{% if pausa_solo_preventa %}{% set pausa_kit_defs = pausa_kit_defs_preventa %}{% endif %}
 {% set pausa_kit_cards = [] %}
 {% for def in pausa_kit_defs %}
 	{% set pausa_def_cat = null %}
@@ -394,8 +398,42 @@
 				</a>
 			{% endif %}
 
-			{% for pausa_pass in ['preventa', 'resto'] %}
-			{% if pausa_pass == 'resto' %}
+			{# 1) tarjetas de PREVENTA #}
+			{% for card in pausa_kit_cards %}
+			{% if 'PREVENTA' in card.badge %}
+				<a href="{{ card.product.url }}" class="c-card">
+					<div class="c-img-wrap">
+						{% for media in card.product.media %}
+							{% if media.isImage and loop.first %}
+								<img src="{{ media | product_image_url('large') }}" alt="{{ card.product.name }}" loading="lazy">
+							{% endif %}
+						{% endfor %}
+						<span class="c-badge{% if card.badge == 'Skincare' %} c-badge--skincare{% endif %}">{{ card.badge }}</span>
+						{% if card.product.compare_at_price and card.product.compare_at_price > card.product.price %}
+							<span class="c-badge c-badge--sale">-{{ (100 - (card.product.price / card.product.compare_at_price * 100)) | round }}%</span>
+						{% endif %}
+						{% if card.product.display_price %}
+							<span class="c-price-float">
+								{% if card.product.compare_at_price and card.product.compare_at_price > card.product.price %}
+									<span class="c-price-old">{{ card.product.compare_at_price | money }}</span>
+								{% endif %}
+								<span class="c-price-new">{{ card.product.price | money }}</span>
+							</span>
+						{% endif %}
+					</div>
+					<div class="c-info">
+						<div class="c-info-text">
+							<span class="c-cat">{{ card.cat }}</span>
+							<span class="c-name">{{ card.product.name | split(' - ') | first }}</span>
+							<p class="c-desc">{{ card.desc }}</p>
+						</div>
+						<span class="c-cta">{{ card.cta }} <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></span>
+					</div>
+				</a>
+			{% endif %}
+			{% endfor %}
+
+			{# 2) crema #}
 			{% set pausa_crema = sections.featured.products | take(1) | first %}
 			<a href="{{ pausa_crema.url }}" class="c-card c-card--crema">
 				<div class="c-img-wrap">
@@ -427,19 +465,16 @@
 				</div>
 			</a>
 
-
-			{% endif %}
+			{# 3) resto (cápsulas, etc.) #}
 			{% for card in pausa_kit_cards %}
-			{% if (pausa_pass == 'preventa') == ('PREVENTA' in card.badge) %}
+			{% if 'PREVENTA' not in card.badge %}
 				<a href="{{ card.product.url }}" class="c-card">
 					<div class="c-img-wrap">
 						{% for media in card.product.media %}
 							{% if media.isImage and loop.first %}
 								<img src="{{ media | product_image_url('large') }}" alt="{{ card.product.name }}" loading="lazy">
 							{% endif %}
-			{% endif %}
-			{% endfor %}
-			{% endfor %}
+						{% endfor %}
 						<span class="c-badge{% if card.badge == 'Skincare' %} c-badge--skincare{% endif %}">{{ card.badge }}</span>
 						{% if card.product.compare_at_price and card.product.compare_at_price > card.product.price %}
 							<span class="c-badge c-badge--sale">-{{ (100 - (card.product.price / card.product.compare_at_price * 100)) | round }}%</span>
@@ -462,6 +497,7 @@
 						<span class="c-cta">{{ card.cta }} <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></span>
 					</div>
 				</a>
+			{% endif %}
 			{% endfor %}
 
 		</div>
