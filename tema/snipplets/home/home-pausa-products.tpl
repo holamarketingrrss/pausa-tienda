@@ -2,6 +2,15 @@
 {# Tarjetas del carrusel: cada def busca, dentro de la categoría "in", el
    primer producto cuyo nombre contenga "match". Si el producto todavía no
    existe (o la categoría no), la tarjeta simplemente no aparece. #}
+{# Modo PREVENTA (dic-2026, pedido de Sofi): solo protector + kits skincare en preventa.
+   Para volver al carrusel completo (crema, cápsulas, accesorios): poner en false. #}
+{% set pausa_solo_preventa = true %}
+{% set pausa_kit_defs_preventa = [
+	{ in: 'Skincare', match: 'Sun Duo', cat: 'Protector 150cc + 50cc', desc: 'Donde sea que te lleve el sol.', badge: 'Kit · PREVENTA', cta: 'Reservar' },
+	{ in: 'Skincare', match: 'Back to Basics', cat: 'Crema + Protector', desc: 'Menos pasos. Más cuidado.', badge: 'Kit · PREVENTA', cta: 'Reservar' },
+	{ in: 'Skincare', match: 'Daily Essentials', cat: 'Crema + Protector + Portacosméticos', desc: 'Todo lo esencial, en un solo lugar.', badge: 'Kit · PREVENTA', cta: 'Reservar' },
+	{ in: 'Skincare', match: 'On the Go', cat: 'Crema + Protector travel size', desc: 'Tu rutina, donde sea que estés.', badge: 'Kit · PREVENTA', cta: 'Reservar' }
+] %}
 {% set pausa_kit_defs = [
 	{ in: 'Cápsula Summer 2027', match: 'Sunset Hour', cat: 'Producto Pausa + Campera', desc: 'Para quienes disfrutan hasta el final.', badge: 'Cápsula · Summer', cta: 'Elegir diseño' },
 	{ in: 'Cápsula Summer 2027', match: 'Summer Day', cat: 'Producto Pausa + Gorra', desc: 'Para quienes aprovechan cada minuto de sol.', badge: 'Cápsula · Summer', cta: 'Elegir diseño' },
@@ -20,6 +29,7 @@
 	{ in: 'Kits Skincare', match: 'On the Go', cat: 'Crema + Protector travel size', desc: 'Tu rutina, donde sea que estés.', badge: 'Kit · Skincare', cta: 'Ver kit' }
 ] %}
 
+{% if pausa_solo_preventa %}{% set pausa_kit_defs = pausa_kit_defs_preventa %}{% endif %}
 {% set pausa_kit_cards = [] %}
 {% for def in pausa_kit_defs %}
 	{% set pausa_def_cat = null %}
@@ -380,6 +390,7 @@
 			{% endif %}
 
 			{% set pausa_crema = sections.featured.products | take(1) | first %}
+			{% if not pausa_solo_preventa %}
 			<a href="{{ pausa_crema.url }}" class="c-card c-card--crema">
 				<div class="c-img-wrap">
 					{% for media in pausa_crema.media %}
@@ -409,6 +420,7 @@
 					<span class="c-cta">Ver producto <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></span>
 				</div>
 			</a>
+			{% endif %}
 
 			{% for card in pausa_kit_cards %}
 				<a href="{{ card.product.url }}" class="c-card">

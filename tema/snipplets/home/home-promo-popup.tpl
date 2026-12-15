@@ -30,9 +30,39 @@
 	{% endfor %}
 {% endif %}
 
-{# Kits que van pasando: kit Keep It Close (foto del producto) + banners de la cápsula #}
+{# Modo PREVENTA: solo protector + kits skincare en preventa (poner en false para volver a cápsulas/accesorios) #}
+{% set pausa_pop_solo_preventa = true %}
+
+{# Kits que van pasando #}
 {% set pausa_kit_slides = [] %}
-{% if pausa_cap_cat %}
+{% if pausa_pop_solo_preventa %}
+	{% set pausa_pop_kits = [
+		{ match: 'Sun Duo', line: 'Protector 150cc + 50cc' },
+		{ match: 'Back to Basics', line: 'Crema hidratante + Protector solar' },
+		{ match: 'Daily Essentials', line: 'Crema + Protector + Portacosméticos' },
+		{ match: 'On the Go', line: 'Crema + Protector travel size' }
+	] %}
+	{% for top in categories %}
+		{% if top.name == 'Skincare' %}
+			{% for k in pausa_pop_kits %}
+				{% set pausa_k_found = false %}
+				{% for p in top.products %}
+					{% if not pausa_k_found and k.match in p.name and p.available %}
+						{% set pausa_k_img = null %}
+						{% for media in p.media %}
+							{% if pausa_k_img is null and media.isImage and 'no-photo' not in (media | product_image_url('small')) %}{% set pausa_k_img = media %}{% endif %}
+						{% endfor %}
+						{% if pausa_k_img %}
+							{% set pausa_k_found = true %}
+							{% set pausa_kit_slides = pausa_kit_slides | merge([{ product: p, media: pausa_k_img, title: k.match, line: k.line }]) %}
+						{% endif %}
+					{% endif %}
+				{% endfor %}
+			{% endfor %}
+		{% endif %}
+	{% endfor %}
+{% endif %}
+{% if pausa_cap_cat and not pausa_pop_solo_preventa %}
 	{% for p in pausa_cap_cat.products %}
 		{% if 'Keep' in p.name and p.available %}
 			{% set pausa_kit_img = null %}
@@ -52,7 +82,7 @@
 	{ match: 'Sun Break', img: 'images/popup-sun-break.webp', line: 'Toallón de algodón turco + Pausa full size' }
 ] %}
 {% set pausa_promo_slides = [] %}
-{% if pausa_cap_cat %}
+{% if pausa_cap_cat and not pausa_pop_solo_preventa %}
 	{% for def in pausa_promo_defs %}
 		{% set pausa_promo_found = false %}
 		{% for p in pausa_cap_cat.products %}
@@ -65,7 +95,7 @@
 {% endif %}
 
 {% set pausa_acc_slides = [] %}
-{% if pausa_acc_category %}
+{% if pausa_acc_category and not pausa_pop_solo_preventa %}
 	{% for p in pausa_acc_category.products %}
 		{% set pausa_acc_img = null %}
 		{% for media in p.media %}
@@ -107,7 +137,7 @@
 				</a>
 			{% endif %}
 			{% for s in pausa_kit_slides %}
-				<a href="{{ s.product.url }}" class="pausa-promo-popup__img pausa-promo-popup__slide{% if loop.first and not (pausa_pop_protector and pausa_pop_protector_img) %} is-active{% endif %}" data-eyebrow="Kit Pausa · Disponible ya" data-title="{{ s.title }}" data-cta="Ver kit">
+				<a href="{{ s.product.url }}" class="pausa-promo-popup__img pausa-promo-popup__slide{% if loop.first and not (pausa_pop_protector and pausa_pop_protector_img) %} is-active{% endif %}" data-eyebrow="Kit · PREVENTA" data-title="{{ s.title }}" data-cta="Reservar en PREVENTA">
 					<img src="{{ s.media | product_image_url('large') }}" alt="{{ s.title }}" loading="lazy">
 					<span class="pausa-promo-popup__caption">
 						<span>
