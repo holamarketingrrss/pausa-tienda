@@ -86,20 +86,20 @@
 		<button type="button" class="pausa-promo-popup__close js-pausa-promo-popup-close" aria-label="Cerrar">&times;</button>
 		<div class="pausa-promo-popup__header">
 			{% if pausa_pop_protector %}
-				<p class="pausa-promo-popup__eyebrow">Nuevo · Pre-venta</p>
-				<p class="pausa-promo-popup__title">Protector Solar FPS 50+</p>
+				<p class="pausa-promo-popup__eyebrow js-pausa-pop-eyebrow">Nuevo · PREVENTA</p>
+				<p class="pausa-promo-popup__title js-pausa-pop-title">Protector Solar FPS 50+</p>
 			{% else %}
-				<p class="pausa-promo-popup__eyebrow">Edición limitada · Piezas únicas</p>
-				<p class="pausa-promo-popup__title">Cápsula Summer 2027</p>
+				<p class="pausa-promo-popup__eyebrow js-pausa-pop-eyebrow">Edición limitada · Piezas únicas</p>
+				<p class="pausa-promo-popup__title js-pausa-pop-title">Cápsula Summer 2027</p>
 			{% endif %}
 		</div>
 		<div class="pausa-promo-popup__media js-pausa-promo-popup-media">
 			{% if pausa_pop_protector and pausa_pop_protector_img %}
-				<a href="{{ pausa_pop_protector.url }}" class="pausa-promo-popup__img pausa-promo-popup__slide is-active">
+				<a href="{{ pausa_pop_protector.url }}" class="pausa-promo-popup__img pausa-promo-popup__slide is-active" data-eyebrow="Nuevo · PREVENTA" data-title="Protector Solar FPS 50+" data-cta="Reservar en PREVENTA">
 					<img src="{{ pausa_pop_protector_img | product_image_url('large') }}" alt="{{ pausa_pop_protector.name }}">
 					<span class="pausa-promo-popup__caption">
 						<span>
-							<span class="pausa-promo-popup__name">{{ pausa_pop_protector.name }}</span>
+							<span class="pausa-promo-popup__name">PREVENTA · Protector Solar FPS 50+</span>
 							<span class="pausa-promo-popup__line">50cc y 150cc · Reservá el tuyo</span>
 						</span>
 						{% if pausa_pop_protector.display_price %}<span class="pausa-promo-popup__price">Desde {{ pausa_pop_protector.price | money }}</span>{% endif %}
@@ -107,7 +107,7 @@
 				</a>
 			{% endif %}
 			{% for s in pausa_kit_slides %}
-				<a href="{{ s.product.url }}" class="pausa-promo-popup__img pausa-promo-popup__slide{% if loop.first and not (pausa_pop_protector and pausa_pop_protector_img) %} is-active{% endif %}">
+				<a href="{{ s.product.url }}" class="pausa-promo-popup__img pausa-promo-popup__slide{% if loop.first and not (pausa_pop_protector and pausa_pop_protector_img) %} is-active{% endif %}" data-eyebrow="Kit Pausa · Disponible ya" data-title="{{ s.title }}" data-cta="Ver kit">
 					<img src="{{ s.media | product_image_url('large') }}" alt="{{ s.title }}" loading="lazy">
 					<span class="pausa-promo-popup__caption">
 						<span>
@@ -119,7 +119,7 @@
 				</a>
 			{% endfor %}
 			{% for s in pausa_promo_slides %}
-				<a href="{{ s.product.url }}" class="pausa-promo-popup__img pausa-promo-popup__slide{% if loop.first and not (pausa_pop_protector and pausa_pop_protector_img) and not pausa_kit_slides %} is-active{% endif %}">
+				<a href="{{ s.product.url }}" class="pausa-promo-popup__img pausa-promo-popup__slide{% if loop.first and not (pausa_pop_protector and pausa_pop_protector_img) and not pausa_kit_slides %} is-active{% endif %}" data-eyebrow="Cápsula Summer 2027 · Piezas únicas" data-title="{{ s.title }}" data-cta="Elegir diseño">
 					<img src="{{ s.img | static_url }}" alt="{{ s.title }} - Cápsula Summer 2027"{% if not loop.first %} loading="lazy"{% endif %}>
 					<span class="pausa-promo-popup__caption">
 						<span>
@@ -131,7 +131,7 @@
 				</a>
 			{% endfor %}
 			{% for s in pausa_acc_slides %}
-				<a href="{{ s.product.url }}" class="pausa-promo-popup__img pausa-promo-popup__slide{% if loop.first and not pausa_promo_slides and not pausa_kit_slides and not pausa_pop_protector %} is-active{% endif %}">
+				<a href="{{ s.product.url }}" class="pausa-promo-popup__img pausa-promo-popup__slide{% if loop.first and not pausa_promo_slides and not pausa_kit_slides and not pausa_pop_protector %} is-active{% endif %}" data-eyebrow="Accesorios · Sumalo a tu pedido" data-title="{{ s.product.name }}" data-cta="Ver accesorio">
 					<img src="{{ s.media | product_image_url('large') }}" alt="{{ s.product.name }}" loading="lazy">
 					<span class="pausa-promo-popup__caption">
 						<span>
@@ -151,11 +151,11 @@
 		</div>
 		<div class="pausa-promo-popup__footer">
 			{% if pausa_pop_protector %}
-				<a href="{{ pausa_pop_protector.url }}" class="pausa-promo-popup__btn js-pausa-promo-popup-close">{{ "Reservar pre-venta" | translate }}</a>
+				<a href="{{ pausa_pop_protector.url }}" class="pausa-promo-popup__btn js-pausa-promo-popup-close js-pausa-pop-cta">{{ "Reservar en PREVENTA" | translate }}</a>
 			{% elseif pausa_cap_cat %}
-				<a href="{{ pausa_cap_cat.url }}" class="pausa-promo-popup__btn js-pausa-promo-popup-close">{{ "Ver cápsula" | translate }}</a>
+				<a href="{{ pausa_cap_cat.url }}" class="pausa-promo-popup__btn js-pausa-promo-popup-close js-pausa-pop-cta">{{ "Ver cápsula" | translate }}</a>
 			{% else %}
-				<a href="{{ pausa_acc_category.url }}" class="pausa-promo-popup__btn js-pausa-promo-popup-close">{{ "Ver accesorios" | translate }}</a>
+				<a href="{{ pausa_acc_category.url }}" class="pausa-promo-popup__btn js-pausa-promo-popup-close js-pausa-pop-cta">{{ "Ver accesorios" | translate }}</a>
 			{% endif %}
 		</div>
 	</div>
@@ -174,12 +174,25 @@
 	var imgs = Array.prototype.slice.call(popup.querySelectorAll('.pausa-promo-popup__img'));
 	var current = 0;
 
+	/* El encabezado y el botón acompañan al slide visible (así "PREVENTA" solo aparece en el protector) */
+	var eyebrowEl = popup.querySelector('.js-pausa-pop-eyebrow');
+	var titleEl = popup.querySelector('.js-pausa-pop-title');
+	var ctaEl = popup.querySelector('.js-pausa-pop-cta');
+	function syncHead(){
+		var s = imgs[current];
+		if (!s) return;
+		if (eyebrowEl && s.dataset.eyebrow) eyebrowEl.textContent = s.dataset.eyebrow;
+		if (titleEl && s.dataset.title) titleEl.textContent = s.dataset.title;
+		if (ctaEl && s.dataset.cta) { ctaEl.textContent = s.dataset.cta; ctaEl.setAttribute('href', s.getAttribute('href')); }
+	}
 	function goTo(i){
 		imgs[current].classList.remove('is-active');
 		current = (i + imgs.length) % imgs.length;
 		imgs[current].classList.add('is-active');
+		syncHead();
 		resetFade();
 	}
+	syncHead();
 
 	function openPopup(){
 		popup.classList.add('is-open');
