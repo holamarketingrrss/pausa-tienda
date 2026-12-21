@@ -36,7 +36,15 @@
 			{% endembed %}
 		{% endif %}
 		{% if category.description %}
-			<p class="{% if category_banner %}my-4 py-md-2 text-center{% else %}mb-4 pb-1{% endif %}">{{ category.description }}</p>
+			{# Pausa: si la descripción empieza con "Se despacha...", esa primera frase va en negrita (el admin no permite formato) #}
+			{% set pausa_desc_aviso = '' %}
+			{% set pausa_desc_resto = category.description %}
+			{% if category.description starts with 'Se despacha' %}
+				{% set pausa_desc_partes = category.description | split('. ', 2) %}
+				{% set pausa_desc_aviso = pausa_desc_partes | first %}
+				{% set pausa_desc_resto = pausa_desc_partes | length > 1 ? pausa_desc_partes | last : '' %}
+			{% endif %}
+			<p class="{% if category_banner %}my-4 py-md-2 text-center{% else %}mb-4 pb-1{% endif %}">{% if pausa_desc_aviso %}<strong>{{ pausa_desc_aviso }}{% if pausa_desc_resto %}.{% endif %}</strong>{% if pausa_desc_resto %} {% endif %}{% endif %}{{ pausa_desc_resto }}</p>
 		{% endif %}
 	</div>
 {% endif %}
