@@ -112,3 +112,8 @@ Otras cosas del panel que no se pueden automatizar con clicks simples: reordenar
 - Sofi quiere ir rotando fotos de la home por fotos más nuevas (carpetas de Drive "Pausa / Contenido de Sofi").
 
 - **Ojo Twig (15/12/2026)**: un error de sintaxis en un snipplet de la home tira TODA la home ("Inconvenientes con el servidor"). Después de cada push, abrir la home y, si falla, revertir el archivo con `git checkout HEAD~1 -- <archivo>` y volver a pushear. Antes de pushear, contar que coincidan `{% if `/`{% endif %}` y `{% for `/`{% endfor %}`.
+
+- **Links al propio dominio en menús (21/12/2026)**: Tiendanube guarda cualquier link a enjoypausa.com como `pausa24.mitiendanube.com`, aunque lo escribas con el dominio o relativo. El menú de arriba lo traduce solo; el pie no, así que `navigation-foot*.tpl` lo reescribe a enjoypausa.com con `split` (el filtro `replace` con hash dio error 500: no usarlo).
+- **Términos y condiciones**: la página existe, pero su URL es `/preguntas-frecuentes/` y el editor de páginas no deja cambiarla. Las preguntas frecuentes reales están en la home (`/#preguntas-frecuentes`).
+- **Descripción de categorías**: el admin solo admite texto plano, de hasta 140 caracteres. `templates/category.tpl` pone en negrita la primera frase si empieza con "Se despacha".
+
