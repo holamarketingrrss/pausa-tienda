@@ -116,7 +116,7 @@
 		<button type="button" class="pausa-promo-popup__close js-pausa-promo-popup-close" aria-label="Cerrar">&times;</button>
 		<div class="pausa-promo-popup__header">
 			{% if pausa_pop_protector %}
-				<p class="pausa-promo-popup__eyebrow js-pausa-pop-eyebrow">Nuevo · PREVENTA</p>
+				<p class="pausa-promo-popup__eyebrow js-pausa-pop-eyebrow">Nuevo</p>
 				<p class="pausa-promo-popup__title js-pausa-pop-title">Protector Solar FPS 50+</p>
 			{% else %}
 				<p class="pausa-promo-popup__eyebrow js-pausa-pop-eyebrow">Edición limitada · Piezas únicas</p>
@@ -125,19 +125,19 @@
 		</div>
 		<div class="pausa-promo-popup__media js-pausa-promo-popup-media">
 			{% if pausa_pop_protector and pausa_pop_protector_img %}
-				<a href="{{ pausa_pop_protector.url }}" class="pausa-promo-popup__img pausa-promo-popup__slide is-active" data-eyebrow="Nuevo · PREVENTA" data-title="Protector Solar FPS 50+" data-cta="Reservar en PREVENTA">
+				<a href="{{ pausa_pop_protector.url }}" class="pausa-promo-popup__img pausa-promo-popup__slide is-active" data-eyebrow="Nuevo" data-title="Protector Solar FPS 50+" data-cta="Comprar">
 					<img src="{{ pausa_pop_protector_img | product_image_url('large') }}" alt="{{ pausa_pop_protector.name }}">
 					<span class="pausa-promo-popup__caption">
 						<span>
-							<span class="pausa-promo-popup__name">PREVENTA · Protector Solar FPS 50+</span>
-							<span class="pausa-promo-popup__line">50cc y 150cc · Reservá el tuyo</span>
+							<span class="pausa-promo-popup__name">Protector Solar FPS 50+</span>
+							<span class="pausa-promo-popup__line">50cc y 150cc</span>
 						</span>
 						{% if pausa_pop_protector.display_price %}<span class="pausa-promo-popup__price">Desde {{ pausa_pop_protector.price | money }}</span>{% endif %}
 					</span>
 				</a>
 			{% endif %}
 			{% for s in pausa_kit_slides %}
-				<a href="{{ s.product.url }}" class="pausa-promo-popup__img pausa-promo-popup__slide{% if loop.first and not (pausa_pop_protector and pausa_pop_protector_img) %} is-active{% endif %}" data-eyebrow="Kit · PREVENTA" data-title="{{ s.title }}" data-cta="Reservar en PREVENTA">
+				<a href="{{ s.product.url }}" class="pausa-promo-popup__img pausa-promo-popup__slide{% if loop.first and not (pausa_pop_protector and pausa_pop_protector_img) %} is-active{% endif %}" data-eyebrow="Kit · Skincare" data-title="{{ s.title }}" data-cta="Comprar">
 					<img src="{{ s.media | product_image_url('large') }}" alt="{{ s.title }}" loading="lazy">
 					<span class="pausa-promo-popup__caption">
 						<span>
@@ -181,7 +181,7 @@
 		</div>
 		<div class="pausa-promo-popup__footer">
 			{% if pausa_pop_protector %}
-				<a href="{{ pausa_pop_protector.url }}" class="pausa-promo-popup__btn js-pausa-promo-popup-close js-pausa-pop-cta">{{ "Reservar en PREVENTA" | translate }}</a>
+				<a href="{{ pausa_pop_protector.url }}" class="pausa-promo-popup__btn js-pausa-promo-popup-close js-pausa-pop-cta">{{ "Comprar" | translate }}</a>
 			{% elseif pausa_cap_cat %}
 				<a href="{{ pausa_cap_cat.url }}" class="pausa-promo-popup__btn js-pausa-promo-popup-close js-pausa-pop-cta">{{ "Ver cápsula" | translate }}</a>
 			{% else %}

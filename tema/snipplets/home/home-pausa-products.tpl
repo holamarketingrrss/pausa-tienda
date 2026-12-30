@@ -6,10 +6,10 @@
    crema y cápsulas (sin accesorios). Para volver al carrusel completo: poner en false. #}
 {% set pausa_solo_preventa = true %}
 {% set pausa_kit_defs_preventa = [
-	{ in: 'Skincare', match: 'Sun Duo', cat: 'Protector 150cc + 50cc', desc: 'Donde sea que te lleve el sol.', badge: 'Kit · PREVENTA', cta: 'Reservar' },
-	{ in: 'Skincare', match: 'Back to Basics', cat: 'Crema + Protector', desc: 'Menos pasos. Más cuidado.', badge: 'Kit · PREVENTA', cta: 'Reservar' },
-	{ in: 'Skincare', match: 'Daily Essentials', cat: 'Crema + Protector + Portacosméticos', desc: 'Todo lo esencial, en un solo lugar.', badge: 'Kit · PREVENTA', cta: 'Reservar' },
-	{ in: 'Skincare', match: 'On the Go', cat: 'Crema + Protector travel size', desc: 'Tu rutina, donde sea que estés.', badge: 'Kit · PREVENTA', cta: 'Reservar' },
+	{ in: 'Skincare', match: 'Sun Duo', cat: 'Protector 150cc + 50cc', desc: 'Donde sea que te lleve el sol.', badge: 'Kit · Skincare', cta: 'Ver kit' },
+	{ in: 'Skincare', match: 'Back to Basics', cat: 'Crema + Protector', desc: 'Menos pasos. Más cuidado.', badge: 'Kit · Skincare', cta: 'Ver kit' },
+	{ in: 'Skincare', match: 'Daily Essentials', cat: 'Crema + Protector + Portacosméticos', desc: 'Todo lo esencial, en un solo lugar.', badge: 'Kit · Skincare', cta: 'Ver kit' },
+	{ in: 'Skincare', match: 'On the Go', cat: 'Crema + Protector travel size', desc: 'Tu rutina, donde sea que estés.', badge: 'Kit · Skincare', cta: 'Ver kit' },
 	{ in: 'Cápsula Summer 2027', match: 'Sunset Hour', cat: 'Producto Pausa + Campera', desc: 'Para quienes disfrutan hasta el final.', badge: 'Cápsula · Summer', cta: 'Elegir diseño' },
 	{ in: 'Cápsula Summer 2027', match: 'Summer Day', cat: 'Producto Pausa + Gorra', desc: 'Para quienes aprovechan cada minuto de sol.', badge: 'Cápsula · Summer', cta: 'Elegir diseño' },
 	{ in: 'Cápsula Summer 2027', match: 'Sun Break', cat: 'Producto Pausa + Toallón', desc: 'Para las que aman relajarse en cualquier lado.', badge: 'Cápsula · Summer', cta: 'Elegir diseño' },
@@ -380,7 +380,7 @@
 								<img src="{{ media | product_image_url('large') }}" alt="{{ pausa_protector.name }}" loading="lazy">
 							{% endif %}
 						{% endfor %}
-						<span class="c-badge c-badge--nuevo">Nuevo · PREVENTA</span>
+						<span class="c-badge c-badge--nuevo">Nuevo</span>
 						{% if pausa_protector.display_price %}
 							<span class="c-price-float">
 								<span class="c-price-new">Desde {{ pausa_protector.price | money }}</span>
@@ -390,17 +390,17 @@
 					<div class="c-info">
 						<div class="c-info-text">
 							<span class="c-cat">Protector Solar FPS 50+ · 50cc / 150cc</span>
-							<span class="c-name">PREVENTA · Protector Solar FPS 50+</span>
+							<span class="c-name">Protector Solar FPS 50+</span>
 							<p class="c-desc">Fórmula simple, protección extraordinaria. Textura invisible.</p>
 						</div>
-						<span class="c-cta">Reservar <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></span>
+						<span class="c-cta">Ver producto <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></span>
 					</div>
 				</a>
 			{% endif %}
 
 			{# 1) tarjetas de PREVENTA #}
 			{% for card in pausa_kit_cards %}
-			{% if 'PREVENTA' in card.badge %}
+			{% if 'Kit ·' in card.badge %}
 				<a href="{{ card.product.url }}" class="c-card">
 					<div class="c-img-wrap">
 						{% for media in card.product.media %}
@@ -467,7 +467,7 @@
 
 			{# 3) resto (cápsulas, etc.) #}
 			{% for card in pausa_kit_cards %}
-			{% if 'PREVENTA' not in card.badge %}
+			{% if 'Kit ·' not in card.badge %}
 				<a href="{{ card.product.url }}" class="c-card">
 					<div class="c-img-wrap">
 						{% for media in card.product.media %}
